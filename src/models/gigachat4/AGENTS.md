@@ -1,7 +1,7 @@
 # GigaChat4 native kernels
 
 This is a native HIP preview provider with a TextModelRunner adapter, an
-independent tokenizer/template and embedded greedy MTP verification.
+independent tokenizer/template and embedded greedy and sampled MTP verification.
 The provider is registered; qualification is summarized in QUALITY.md.
 Keep model-specific arithmetic here. Production uses public extension family
 exports; development captures and copied kernels are not tracked.
@@ -19,9 +19,12 @@ all tensor strides. Never infer model quality from two native paths agreeing.
 - GDN repeats heads interleaved: value head h reads key head h/2. State is
   FP32 [head,value,key]. Query scale is 1/sqrt(128); output sigmoid scale is 2.
 - Check recurrence state and convolution history after chunked continuation;
-  validating only the visible output is insufficient. Greedy MTP checkpoints
+  validating only the visible output is insufficient. MTP checkpoints
   must match scalar decoding at every accepted prefix, including history and
   erased MLA/index cache tails. See docs/internal/models/gigachat4/QUALITY.md.
+- Sampled MTP must preserve the target distribution, including constraints,
+  after each accepted prefix. Rejected proposals restore the model state and
+  retain only the correction draw and the committed history.
 - Quantized matmul and WMMA use different activation precision. Compare both
   against FP64 dequantized original weight bytes, not only against each other.
 - MLA WMMA scales Q in F32 then rounds to F16; per-16-key unnormalized

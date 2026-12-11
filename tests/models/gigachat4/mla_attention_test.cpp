@@ -92,12 +92,13 @@ int main(int argc, char**) try {
   int cases = 0, exact_cases = 0;
   double worst_relative = 0;
   const std::vector<std::pair<int, int>> shapes =
-      argc > 1
-          ? std::vector<std::pair<int, int>>{{1, 4097},  {4, 16384}, {1, 32768},
-                                             {4, 33281}, {1, 65536}, {3, 69632},
-                                             {1, 73728}, {9, 10241}}
-          : std::vector<std::pair<int, int>>{{1, 1},    {3, 17},   {9, 33},
-                                             {33, 257}, {2, 2053}, {1, 4096}};
+      argc > 1 ? std::vector<std::pair<int, int>>{{1, 4097},  {4, 16384},
+                                                  {1, 32768}, {4, 33281},
+                                                  {1, 65536}, {3, 69632},
+                                                  {1, 73728}, {3, kMaxContext},
+                                                  {9, 10241}}
+               : std::vector<std::pair<int, int>>{
+                     {1, 1}, {3, 17}, {9, 33}, {33, 257}, {2, 2053}, {1, 4096}};
   for (const auto shape : shapes) {
     const int n = shape.first, cached = shape.second, first = cached - n;
     const float scale = 0.1308608055114746f;

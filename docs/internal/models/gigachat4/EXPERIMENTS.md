@@ -14,9 +14,15 @@ extension API. These are the contracts needed to maintain it.
   explicit F16 boundaries, described in [Quality](QUALITY.md).
 - DSA retains lower positions on tied scores. Compact selection must preserve
   the exact chosen set across dispatch boundaries.
-- Greedy MTP verifies a batch and restores rejected prefixes, including
-  recurrent state, convolution history and MLA/index tails. GCML constraints
-  are checked for every accepted draft token.
+- MTP verifies a batch and restores rejected prefixes, including recurrent
+  state, convolution history and MLA/index tails. Greedy mode compares token
+  IDs. Sampled mode draws from the draft distribution and accepts with
+  `min(1, p(token) / q(token))`. On rejection it draws from the normalized
+  positive part of `p - q` and defers the correction until the next decode step.
+  The draft samples from its 32 highest logits; the target uses the full request
+  sampler, including GCML constraints and penalties. Logprobs requests use
+  ordinary target decoding. A seed is repeatable within one mode; turning MTP
+  on changes the draws used for a sampled continuation.
 - The API currently performs a fresh prefill per request. There is one live
   state/scratch set and no prefix snapshot restoration.
 

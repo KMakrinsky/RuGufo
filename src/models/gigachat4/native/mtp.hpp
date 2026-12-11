@@ -81,7 +81,8 @@ struct MtpHead {
     m.MM(p + "eh_proj.weight", m.qkv.f(), m.hidden.f(), n);
     m.Trace("mtp_eh_proj", m.hidden.f(), n * H);
   }
-  int Draft(int token, const float* features, int pos) {
+  int Draft(int token, const float* features, int pos,
+            std::span<float> sampled_logits = {}) {
     if (pos < 0 || pos >= m.capacity)
       throw std::runtime_error("MTP position bounds");
     Prepare({token}, features);
@@ -89,8 +90,17 @@ struct MtpHead {
     m.Norm("blk.32.nextn.shared_head_norm", m.hidden.f(), draft_hidden.f(), 1,
            H);
     m.Trace("mtp_result_norm", draft_hidden.f(), H);
-    const int next =
-        m.Head("blk.32.nextn.shared_head_head.weight", draft_hidden.f());
+    constexpr auto head = "blk.32.nextn.shared_head_head.weight";
+    if (!sampled_logits.empty()) {
+      if (sampled_logits.size() != V)
+        throw std::invalid_argument("MTP draft vocabulary mismatch");
+      m.HeadLogits(head, draft_hidden.f());
+      Check(hipMemcpyAsync(sampled_logits.data(), m.logits.data, m.logits.bytes,
+                           hipMemcpyDeviceToHost, m.stream));
+      Check(hipStreamSynchronize(m.stream));
+      return -1;
+    }
+    const int next = m.Head(head, draft_hidden.f());
     m.Trace("mtp_logits", m.logits.f(), V);
     return next;
   }

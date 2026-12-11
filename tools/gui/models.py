@@ -16,12 +16,14 @@ MODEL_FAMILIES = {
         "vision": False,
         "prefix_cache": False,
         "max_sessions": 1,
-        "max_context": 73728,
-        "defaults": {"think": "on", "reasoning_effort": "auto", "temperature": 0.0,
-                     "top_p": 1.0, "top_k": 0, "min_p": 0.0, "draft_tokens": 3,
+        "max_context": 262144,
+        "defaults": {"context": 262144, "think": "on", "reasoning_effort": "auto",
+                     "temperature": 1.0, "top_p": 1.0, "top_k": 0, "min_p": 0.0,
+                     "repeat_penalty": 1.0, "frequency_penalty": 0.0,
+                     "presence_penalty": 0.0, "draft_tokens": 3,
                      "sessions": 1, "cache_ram_gib": 0, "cache_disk": False,
                      "served_model_name": "gigachat4-37b-a4b"},
-        "hint": "Native GigaChat4 Q4_K_M preview. MTP is embedded; no sidecar is needed. MTP acceleration currently requires greedy decoding (temperature 0, no penalties). One session; prefix caching and tools are not yet enabled.",
+        "hint": "Native GigaChat4 Q4_K_M preview. MTP is embedded; no sidecar is needed. MTP supports greedy decoding and sampling. One session with text and tools; no prefix caching.",
     },
     "generic": {
         "label": "Other / existing configuration",
@@ -64,8 +66,9 @@ def validate_model_settings(settings):
     if settings["reasoning_effort"] not in family["reasoning_effort"]:
         raise ValueError(f"Unsupported reasoning level for {family['label']}.")
     if settings["model_family"] == "gigachat4":
-        if settings["context"] and not 128 <= settings["context"] <= 73728:
-            raise ValueError("GigaChat4 preview context must be 128..73728, or 0 for 32768.")
+        max_context = MODEL_FAMILIES["gigachat4"]["max_context"]
+        if settings["context"] and not 128 <= settings["context"] <= max_context:
+            raise ValueError(f"GigaChat4 preview context must be 128..{max_context}, or 0 for {max_context}.")
         if settings["sessions"] != 1:
             raise ValueError("GigaChat4 preview supports one session.")
         if settings["cache_disk"]:

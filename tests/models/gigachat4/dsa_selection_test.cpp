@@ -15,8 +15,9 @@ using namespace gufo::models::gigachat4;
 int main() try {
   std::mt19937 random(2901);
   int cases = 0;
-  for (int cached : {1, 17, 2048, 2049, 2053, 2080, 2081, 4096, 4097, 8192,
-                     16384, 32768, 33281, 65536, 65537, 69632, 73728}) {
+  for (int cached :
+       {1, 17, 2048, 2049, 2053, 2080, 2081, 4096, 4097, 8192, 16384, 32768,
+        33281, 65536, 65537, 69632, 73728, kMaxContext}) {
     const int n = std::min(cached, 9), first = cached - n;
     std::vector<float> scores(n * cached);
     for (int i = 0; i < int(scores.size()); ++i) {
@@ -130,7 +131,8 @@ int main() try {
                            {17, 32768},
                            {1, 32769},
                            {17, 69632},
-                           {1, 73728}}) {
+                           {1, 73728},
+                           {17, kMaxContext}}) {
     const int n = shape.first, cached = shape.second, first = cached - n;
     std::normal_distribution<float> dist(0, 0.7f);
     std::vector<float> q(n * 64 * 128), weights(n * 64), actual(n * cached);

@@ -13,9 +13,8 @@ Existing GUFO settings are separate and can be imported with **Import**.
 Choose a GigaChat4 preset, select the existing Q4_K_M GGUF, then press **Start**.
 The MTP head is inside this GGUF: leave sidecar and projector fields empty.
 The presets enable reasoning and offer MTP width 3 or speculation disabled.
-Current MTP verification accelerates greedy requests; sampled requests use the
-ordinary target sampler. One active session is supported. Prefix caching,
-vision and tool calling are not yet enabled for GigaChat4 in this preview.
+MTP supports greedy decoding and requests with positive temperature. One
+session supports text and tool calls. Prefix caching and vision are unavailable.
 
 **Stop** stops the model; **Exit launcher** also closes the panel's server.
 Other model families retain their existing settings and inference providers.

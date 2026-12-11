@@ -708,10 +708,13 @@ struct NativeModel {
     Trace("l_out-" + suffix, hidden.f(), n * H);
     Check(hipGetLastError());
   }
-  int Head(const std::string& name, const float* input) {
+  void HeadLogits(const std::string& name, const float* input) {
     active_n = 1;
     MM(name, input, logits.f(), 1);
     LogitSoftcap(logits.f(), V, 30, stream);
+  }
+  int Head(const std::string& name, const float* input) {
+    HeadLogits(name, input);
     GreedyArgmax(logits.f(), greedy_ids.i(), greedy_scratch.data, 1, V, stream);
     int selected;
     Check(hipMemcpyAsync(&selected, greedy_ids.data, sizeof(selected),

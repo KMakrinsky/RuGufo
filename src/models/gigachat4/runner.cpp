@@ -10,6 +10,7 @@ struct State final : ext::TextRunnerState {
   ColdAdapter& adapter;
   Slot& slot;
   CancellationCheck cancelled;
+  std::optional<std::uint64_t> draft_rng;
   explicit State(ColdAdapter& a, Slot& s) : adapter(a), slot(s) {}
   void Invalidate() noexcept override { adapter.Invalidate(slot); }
   void SetCancellationCheck(const CancellationCheck& check) override {
@@ -125,6 +126,7 @@ public:
           "GigaChat4 preview cannot restore a nonempty prefix");
     if (!s.adapter.Invalidate(s.slot))
       throw std::runtime_error("GigaChat4 reset failed");
+    s.draft_rng.reset();
     if (mtp_)
       mtp_->ResetPending();
   }
@@ -168,9 +170,7 @@ public:
     native::Check(hipStreamSynchronize(model_.stream));
     // Fixed-budget benchmarks must mask EOG, like llama.cpp ignore_eos,
     // rather than generate a stream of end markers after natural completion.
-    if (!s.stop_at_eos())
-      for (std::uint32_t id : {2U, 128001U})
-        logits[id] = -std::numeric_limits<float>::infinity();
+    MaskBenchmarkStops(s, logits);
     auto token = sampler.Sample(logits);
     bool stop = s.stop_at_eos() && text_.IsStop(token);
     auto logprobs =
@@ -196,8 +196,7 @@ public:
     if (!mtp_ || max_tokens < 2)
       return ext::TextModelRunner::DecodeStep(state, max_tokens, sampler);
     auto& s = dynamic_cast<State&>(state);
-    // Sampled or constrained requests keep the ordinary target sampler. MTP
-    // acceptance here is exact greedy verification, not p/q rejection.
+    const bool sampled = sampler.config().uses_random_sampling();
     const auto anchor = SelectNext(state, sampler);
     if (anchor.stop) {
       ext::TextDecodeStep step;
@@ -205,7 +204,8 @@ public:
       step.terminal_logprobs = anchor.logprobs;
       return step;
     }
-    if (!sampler.CanSelectArgmax(anchor.token) || sampler.config().logprobs ||
+    if ((!sampled && !sampler.CanSelectArgmax(anchor.token)) ||
+        sampler.config().logprobs ||
         s.slot.position + 1 >= std::size_t(model_.capacity)) {
       Advance(state, anchor.token);
       ext::TextDecodeStep step;
@@ -218,12 +218,32 @@ public:
     const int width = int(std::min({max_tokens - 1, std::size_t(drafts_),
                                     std::size_t(model_.capacity - first - 1)}));
     std::vector<int> candidates{int(anchor.token)};
+    std::vector<sampling::SamplingDistribution> proposals;
+    std::vector<float> logits;
+    sampling::SamplingConfig draft_config;
+    if (sampled) {
+      logits.resize(native::V);
+      // A bounded proposal limits CPU work. Only q is truncated here; p
+      // retains the exact request sampler, including any penalties or grammar.
+      draft_config.temperature = sampler.config().temperature;
+      draft_config.top_k = 32;
+      if (!s.draft_rng)
+        s.draft_rng = sampler.rng_state() ^ 0xd1b54a32d192ed03ULL;
+      proposals.reserve(width);
+    }
     for (int i = 0; i < width; ++i) {
       if (s.cancelled && s.cancelled())
         throw std::runtime_error("request cancelled");
-      candidates.push_back(mtp_->Draft(
-          candidates.back(), i ? mtp_->draft_hidden.f() : mtp_->pending.f(),
-          first + i));
+      const auto* features = i ? mtp_->draft_hidden.f() : mtp_->pending.f();
+      auto next = mtp_->Draft(candidates.back(), features, first + i, logits);
+      if (sampled) {
+        MaskBenchmarkStops(s, logits);
+        proposals.push_back(sampling::BuildDistribution(logits, draft_config));
+        next = int(proposals.back().Sample(&*s.draft_rng));
+      }
+      candidates.push_back(next);
+      if (sampled && s.stop_at_eos() && text_.IsStop(next))
+        break;
     }
     checkpoint_->Save(model_);
     try {
@@ -236,14 +256,47 @@ public:
     auto working = sampler;
     working.Accept(anchor.token);
     int accepted = 1;
-    while (accepted < int(candidates.size())) {
-      const auto predicted = model_.predictions[accepted - 1];
-      if (candidates[accepted] != predicted || text_.IsStop(predicted) ||
-          !working.CanSelectArgmax(predicted))
-        break;
-      working.Accept(predicted);
-      ++accepted;
+    if (sampled) {
+      // Each row is p(. | prefix, previous accepted drafts). Rejection
+      // commits a draw from (p - q)+ on the next step, after KV rollback.
+      // Transfer the verification rows together, then sample in prefix order.
+      logits.resize(proposals.size() * native::V);
+      native::Check(hipMemcpyAsync(logits.data(), model_.batch_logits.data,
+                                   logits.size() * sizeof(float),
+                                   hipMemcpyDeviceToHost, model_.stream));
+      native::Check(hipStreamSynchronize(model_.stream));
+      while (accepted < int(candidates.size())) {
+        if (s.cancelled && s.cancelled())
+          throw std::runtime_error("request cancelled");
+        const auto token = std::uint32_t(candidates[accepted]);
+        const auto& q = proposals[accepted - 1];
+        const auto row = std::span(logits).subspan(
+            std::size_t(accepted - 1) * native::V, native::V);
+        MaskBenchmarkStops(s, row);
+        const auto p = working.Distribution(row);
+        if (working.Uniform() * q.probability(token) >= p.probability(token)) {
+          working.DeferSample(SampleCorrection(p, q, working));
+          break;
+        }
+        if (s.stop_at_eos() && text_.IsStop(token)) {
+          working.DeferSample(token);
+          break;
+        }
+        working.Accept(token);
+        ++accepted;
+      }
+      sampler.CopyDrawStateFrom(working);
+    } else {
+      while (accepted < int(candidates.size())) {
+        const auto predicted = model_.predictions[accepted - 1];
+        if (candidates[accepted] != predicted || text_.IsStop(predicted) ||
+            !working.CanSelectArgmax(predicted))
+          break;
+        working.Accept(predicted);
+        ++accepted;
+      }
     }
+    const auto drafted = candidates.size() - 1;
     if (accepted != int(candidates.size()))
       checkpoint_->Restore(model_, first + accepted, accepted);
     candidates.resize(accepted);
@@ -258,7 +311,7 @@ public:
     s.slot.position += accepted;
     ext::TextDecodeStep step;
     step.draft_rounds = 1;
-    step.draft_tokens = width;
+    step.draft_tokens = drafted;
     step.draft_accepted_tokens = accepted - 1;
     for (auto token : candidates)
       step.selections.push_back(
@@ -382,6 +435,31 @@ public:
   }
 
 private:
+  static void MaskBenchmarkStops(const State& state, std::span<float> logits) {
+    if (!state.stop_at_eos())
+      for (std::uint32_t id : {2U, 128001U})
+        logits[id] = -std::numeric_limits<float>::infinity();
+  }
+
+  static std::uint32_t SampleCorrection(
+      const sampling::SamplingDistribution& target,
+      const sampling::SamplingDistribution& draft,
+      sampling::SamplerState& sampler) {
+    std::vector<sampling::Probability> residual;
+    residual.reserve(target.entries().size());
+    for (const auto& entry : target.entries()) {
+      const double weight = entry.value - draft.probability(entry.token);
+      if (weight > 0)
+        residual.push_back({entry.token, weight});
+    }
+    // Identical distributions cannot reject. Retain the target as a safe
+    // fallback if normalization rounding ever leaves no residual mass.
+    if (residual.empty())
+      return target.Sample(sampler.mutable_rng_state());
+    return sampling::SamplingDistribution(std::move(residual))
+        .Sample(sampler.mutable_rng_state());
+  }
+
   Text text_;
   mutable native::NativeModel model_;
   mutable std::mutex mutex_;
@@ -418,10 +496,10 @@ std::shared_ptr<ext::TextModelRunner> Create(const ext::TextRunnerOptions& o,
           "GigaChat4 uses the MTP head embedded in its main GGUF");
     if (!o.vision_model_path.empty())
       throw std::invalid_argument("GigaChat4 preview is text-only");
-    const auto context = o.max_context ? o.max_context : 32768;
+    const auto context = o.max_context ? o.max_context : kMaxContext;
     if (context > kMaxContext || context < 128)
-      throw std::invalid_argument(
-          "GigaChat4 preview context must be 128..73728");
+      throw std::invalid_argument("GigaChat4 preview context must be 128.." +
+                                  std::to_string(kMaxContext));
     auto reader = o.reader;
     if (!reader)
       reader = core::GgufReader::OpenFile(o.model_path, error);

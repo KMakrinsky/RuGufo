@@ -85,11 +85,11 @@ def validate_document(document):
 def load_document(path):
     if not path.exists():
         document = new_document()
-        for mode, name in (("mtp", "GigaChat4 Q4_K_M · MTP 3 · 32K"),
-                           ("off", "GigaChat4 Q4_K_M · без MTP · 32K")):
+        for mode, name in (("mtp", "GigaChat4 Q4_K_M · MTP 3 · 256K"),
+                           ("off", "GigaChat4 Q4_K_M · без MTP · 256K")):
             settings = validate_settings(MODEL_FAMILIES["gigachat4"]["defaults"] |
                                          {"model_family": "gigachat4", "speculative": mode,
-                                          "context": 32768, "max_tokens": 8192})
+                                          "max_tokens": 8192})
             document["presets"].append({"id": "gigachat4-" + mode, "name": name,
                                         "settings": {k: v for k, v in settings.items() if k not in LAUNCHER_FIELDS}})
         document["selected_preset"] = "gigachat4-mtp"
