@@ -1,0 +1,36 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/ajpqs/test_llama.cpp/b7d68b6eb1ff1d08226c0a60f5e3d2d54c83d5aa/src/models/gigachat4.cpp",
+    "file": "llama_gigachat4.cpp",
+    "sha256": "7043e9f3da72e19c86530a584e5012e53d68ad7e52b9956482ad36ad946aae01",
+    "bytes": 47556
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ajpqs/test_llama.cpp/b7d68b6eb1ff1d08226c0a60f5e3d2d54c83d5aa/LICENSE",
+    "file": "llama_LICENSE",
+    "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "bytes": 1078
+  },
+  {
+    "url": "https://raw.githubusercontent.com/loom-fun/loom-dev/main/README.md",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://docs.sglang.io/cookbook/gigachat4.html",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://huggingface.co/api/models?search=GigaChat4&limit=100",
+    "sha256": "117b02a6714665efe074dc898903a4aa8a4785defd0b26d1ec00d66f06cd7824",
+    "bytes": 29977,
+    "stored": false,
+    "matching_ids_observed": [
+      "qwegnai/GigaChat4-37B-A4B-DFlash2-QWP_4"
+    ],
+    "note": "Search response hashed but not retained; official draft was subsequently found inside the target repository."
+  },
+  {
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/main/LICENSE",
+    "error": "HTTP Error 404: Not Found"
+  }
+]

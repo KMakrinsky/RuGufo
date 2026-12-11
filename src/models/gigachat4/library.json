@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "name": "gigachat4",
+  "target": "gufo_gigachat4_hip",
+  "kind": "static",
+  "purpose": "GigaChat4 native HIP preview provider, exact text frontend and embedded greedy MTP. Isolated giga_ops builds retain independent numeric checks and development probes.",
+  "consumers": [],
+  "checks": [
+    "giga-moe-test",
+    "giga-norm-test",
+    "giga-gdn-test",
+    "giga-mla-test",
+    "giga-dsa-test",
+    "giga-transform-test",
+    "giga-pair-test",
+    "giga-checkpoint-test"
+  ],
+  "tools": [
+    "native-moe",
+    "native-norm",
+    "native-gdn",
+    "native-mla",
+    "native-dsa",
+    "native-model"
+  ],
+  "compiled_elsewhere": [
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_dsa.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_dsa_long.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_gdn.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_mla.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_mla_wmma.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_moe.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_norm.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_pair.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    },
+    {
+      "target": "giga_ops",
+      "source": "src/models/gigachat4/kernels/gigachat_transform.hip",
+      "reason": "Independent standalone numerical tests and development probes; production uses gufo_gigachat4_hip."
+    }
+  ]
+}

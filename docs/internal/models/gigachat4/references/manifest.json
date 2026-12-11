@@ -1,0 +1,86 @@
+[
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/config.json",
+    "file": "GigaChat4-37B-A4B__config.json",
+    "bytes": 4274,
+    "sha256": "383aae4df571c132030baa1df2c5e2457285c078804ab06172c90f81ca025e22"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/configuration_gigachat4.py",
+    "file": "GigaChat4-37B-A4B__configuration_gigachat4.py",
+    "bytes": 11335,
+    "sha256": "84b06eca3c86c1baf0fa1118828e98ed1834c18c5c20c18ae83c46e77319a22f"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/modeling_gigachat4.py",
+    "file": "GigaChat4-37B-A4B__modeling_gigachat4.py",
+    "bytes": 71977,
+    "sha256": "b3ebfbb2e18cb90f638887699a720a9894c28afa2aea58b9c77fa6249e2d7c46"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/chat_template.jinja",
+    "file": "GigaChat4-37B-A4B__chat_template.jinja",
+    "bytes": 44495,
+    "sha256": "cb96a0a976937e336330006c3eb2a742ccfa0648a6ba056ce488ebd12d8167f1"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/generation_config.json",
+    "file": "GigaChat4-37B-A4B__generation_config.json",
+    "bytes": 153,
+    "sha256": "4928cb36bb090e69efc46b0ff7d0914b092f0617bd325354a052faae1ca03685"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/README.md",
+    "file": "GigaChat4-37B-A4B__README.md.txt",
+    "bytes": 22497,
+    "sha256": "9fbfdde72642a065723d040bab15eddcea99bd812421c0192fb22462dc859705"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B-GGUF",
+    "revision": "833bd9ec0f37a08bb16f142a915092cc27f8df72",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B-GGUF/resolve/833bd9ec0f37a08bb16f142a915092cc27f8df72/README.md",
+    "file": "GigaChat4-37B-A4B-GGUF__README.md.txt",
+    "bytes": 19233,
+    "sha256": "b2f3bfee57b51f5d95a7ab849c31de511f7024dc68dfe6a797c437a8cf692618"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/LICENSE.txt",
+    "file": "GigaChat4-37B-A4B__LICENSE.txt",
+    "bytes": 5435,
+    "sha256": "7fcf66a5a67e245a4a02641fe49641f9d8a887d60ffaef20ab907674b84e61b5"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/dflash_draft/config.json",
+    "file": "GigaChat4-37B-A4B__dflash_draft__config.json",
+    "bytes": 1342,
+    "sha256": "4d9c41b52f0a47d6a3496a75c0b278134ccfca65d5788936ee86fb5fa519fe8a"
+  },
+  {
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/model.safetensors.index.json",
+    "error": "over metadata limit"
+  },
+  {
+    "repo": "ai-sage/GigaChat4-37B-A4B",
+    "revision": "1b4ca599016ae8171b67e288811146219c93eea7",
+    "url": "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/resolve/1b4ca599016ae8171b67e288811146219c93eea7/tokenizer_config.json",
+    "file": "GigaChat4-37B-A4B__tokenizer_config.json",
+    "bytes": 281,
+    "sha256": "e7c784db68ecb8b8ac90e0a0f9e8bdd4bfe1d033fb4fec59aeec4968cc88b41c"
+  }
+]

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "name": "gigachat4",
+  "version": "0.1.0-preview.1",
+  "api_version": ">= 0.3.0",
+  "entry": "gigachat4_register",
+  "registration_target": "gufo_gigachat4",
+  "depends": [],
+  "platforms": ["linux", "windows"],
+  "providers": [{
+    "id": "gigachat4",
+    "capability": "text_generation",
+    "keys": ["gguf:gigachat4"],
+    "model_ids": ["gigachat4-37b-a4b"],
+    "target": "gufo_gigachat4_hip",
+    "entry": "gigachat4_provider_register",
+    "speculative": ["mtp"]
+  }],
+  "models": [{
+    "id": "gigachat4-37b-a4b",
+    "provider": "gigachat4",
+    "description": "GigaChat4-37B-A4B Q4_K_M native HIP preview",
+    "components": [{
+      "role": "weights",
+      "option": "--model",
+      "install": "required",
+      "source": {
+        "hf": "ai-sage/GigaChat4-37B-A4B-GGUF",
+        "revision": "833bd9ec0f37a08bb16f142a915092cc27f8df72"
+      },
+      "include": ["GigaChat4-37B-A4B-Q4_K_M/*.gguf"]
+    }]
+  }],
+  "options": [{
+    "name": "--mtp-model",
+    "type": "path",
+    "commands": ["serve", "bench", "prompt"],
+    "providers": ["gigachat4"],
+    "help": "For bench with embedded MTP, pass the same GGUF as --model; no second copy is loaded"
+  }, {
+    "name": "--giga-bench-input",
+    "type": "path",
+    "commands": ["bench"],
+    "providers": ["gigachat4"],
+    "help": "Exact prompt token IDs as whitespace-separated integers; one depth/prompt/generation point"
+  }, {
+    "name": "--giga-mtp-tokens",
+    "type": "integer",
+    "commands": ["serve", "bench", "prompt"],
+    "providers": ["gigachat4"],
+    "help": "GigaChat4 embedded MTP draft width, 1..7 (default 3)"
+  }],
+  "targets": {
+    "gufo_gigachat4": {"requires": []},
+    "gufo_gigachat4_hip": {"requires": ["hip"]},
+    "gigachat4_text_test": {"requires": ["testing"], "role": "test"},
+    "gigachat4_mtp_parity_test": {"requires": ["testing", "hip"], "role": "test"}
+  },
+  "production_paths": {
+    "include": ["**/*.cpp", "**/*.hpp", "**/*.hip", "extension.*"],
+    "exclude": ["tests/"]
+  }
+}

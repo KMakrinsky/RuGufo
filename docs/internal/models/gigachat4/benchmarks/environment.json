@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-11",
+  "os": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD Ryzen AI MAX+ 395",
+  "gpu": "Radeon 8060S / gfx1151",
+  "driver": "32.0.32015.7029",
+  "physical_memory_gib": 128,
+  "power_mode": "Windows balanced; mini-PC physical button last confirmed balanced by user, not readable by harness",
+  "model_sha256": "3b7f827a5f5e8bfdd9ee34c7c4ef15e8e833161b3fec481619c15b6d1457dd0f",
+  "model_bytes": 23253069824,
+  "native_toolchain": "TheRock SDK from official 0.41.0 installation; clang 23; CMake 4.4.3; MSVC runtime; original Loom DLL",
+  "native_build_type": "RelWithDebInfo",
+  "native_binary_sha256": "f818a7188607121ee5b2bbb53105db5827bcb8f8be5c4c5755f96ed4c954f27f",
+  "llama_reference_commit": "b7d68b6eb1ff1d08226c0a60f5e3d2d54c83d5aa",
+  "llama_binary_sha256": "ef53d3075e7956e90550daa51d7c995e2c285a0a8e592999626656dc2dd9a831",
+  "protocol": "One active GPU engine, identical original GGUF and exact token IDs, F16 KV/index and F32 recurrent state, capacity 73728, one measurement per point. Compilations disabled during speed sweep."
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "models": {
+    "gigachat4-37b-a4b": {
+      "weights": {
+        "source": {
+          "hf": "ai-sage/GigaChat4-37B-A4B-GGUF",
+          "revision": "833bd9ec0f37a08bb16f142a915092cc27f8df72"
+        },
+        "include": [
+          "GigaChat4-37B-A4B-Q4_K_M/*.gguf"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "GigaChat4-37B-A4B-Q4_K_M/GigaChat4-37B-A4B-Q4_K_M.gguf",
+            "size": 23253069824,
+            "sha256": "3b7f827a5f5e8bfdd9ee34c7c4ef15e8e833161b3fec481619c15b6d1457dd0f"
+          }
+        ]
+      }
+    }
+  }
+}
